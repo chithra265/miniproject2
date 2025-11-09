@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4">Detailed Crime Analysis</h2>
+    </div>
+</div>
+
+<!-- State Comparison Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">State-wise Crime Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:70vh; overflow-x:auto;">
+                    <canvas id="stateComparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Crime Type Analysis -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">Crime Type Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:50vh;">
+                    <canvas id="crimeTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0">Top 5 States by Total Cases</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:50vh;">
+                    <canvas id="topStatesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistical Summary -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="card-title mb-0">Statistical Summary</h5>
+            </div>
+            <div class="card-body">
+                <div id="statisticalSummary"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const colors = {
+    'Rape': 'rgba(255, 99, 132, 0.8)',
+    'Domestic_Violence': 'rgba(54, 162, 235, 0.8)',
+    'Dowry_Deaths': 'rgba(255, 206, 86, 0.8)',
+    'Sexual_Harassment': 'rgba(75, 192, 192, 0.8)',
+    'Trafficking': 'rgba(153, 102, 255, 0.8)',
+    'Cybercrime': 'rgba(255, 159, 64, 0.8)',
+    'Acid_Attacks': 'rgba(201, 203, 207, 0.8)'
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+   const stateData = {{ state_data | tojson | safe }};
+
+    const states = Object.keys(stateData);
+    const categories = ['Rape', 'Domestic_Violence', 'Dowry_Deaths', 'Sexual_Harassment', 'Trafficking', 'Cybercrime', 'Acid_Attacks'];
+
+    // State Comparison Chart
+    const stateCtx = document.getElementById('stateComparisonChart').getContext('2d');
+    new Chart(stateCtx, {
+        type: 'bar',
+        data: {
+            labels: states,
+            datasets: categories.map(category => ({
+                label: category.replace('_', ' '),
+                data: states.map(state => stateData[state][category] || 0),
+                backgroundColor: colors[category]
+            }))
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { stacked: true },
+                y: { 
+                    stacked: true,
+                    beginAtZero: true,
+                    title: { display: true, text: 'Number of Cases' }
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} cases`
+                    }
+                },
+                legend: { position: 'right' }
+            }
+        }
+    });
+
+    // Crime Type Distribution
+    const totalsByType = categories.reduce((acc, category) => {
+        acc[category] = states.reduce((sum, state) => sum + (stateData[state][category] || 0), 0);
+        return acc;
+    }, {});
+
+    const crimeTypeCtx = document.getElementById('crimeTypeChart').getContext('2d');
+    new Chart(crimeTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: categories.map(c => c.replace('_', ' ')),
+            datasets: [{
+                data: categories.map(c => totalsByType[c]),
+                backgroundColor: categories.map(c => colors[c])
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `${ctx.label}: ${ctx.parsed.toLocaleString()} cases`
+                    }
+                }
+            }
+        }
+    });
+
+    // Top 5 States Chart
+    const stateTotals = states.map(state => ({
+        state,
+        total: categories.reduce((sum, category) => sum + (stateData[state][category] || 0), 0)
+    }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 5);
+
+    const topStatesCtx = document.getElementById('topStatesChart').getContext('2d');
+    new Chart(topStatesCtx, {
+        type: 'bar',
+        data: {
+            labels: stateTotals.map(s => s.state),
+            datasets: [{
+                label: 'Total Cases',
+                data: stateTotals.map(s => s.total),
+                backgroundColor: 'rgba(75, 192, 192, 0.8)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Total Number of Cases' }
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `${ctx.label}: ${ctx.parsed.y.toLocaleString()} cases`
+                    }
+                }
+            }
+        }
+    });
+
+    // Statistical Summary
+    const summary = document.getElementById('statisticalSummary');
+    const totalCases = states.reduce((total, state) => 
+        total + categories.reduce((sum, category) => sum + (stateData[state][category] || 0), 0), 0);
+
+    const avgCasesPerState = totalCases / states.length;
+    const maxState = stateTotals[0];
+    const minState = states.map(state => ({
+        state,
+        total: categories.reduce((sum, category) => sum + (stateData[state][category] || 0), 0)
+    })).sort((a, b) => a.total - b.total)[0];
+
+    summary.innerHTML = `
+        <div class="row">
+            <div class="col-md-3">
+                <div class="alert alert-info text-center">
+                    <h6>Total Cases</h6>
+                    <h4>${totalCases.toLocaleString()}</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="alert alert-success text-center">
+                    <h6>Average Cases per State</h6>
+                    <h4>${Math.round(avgCasesPerState).toLocaleString()}</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="alert alert-warning text-center">
+                    <h6>Highest Cases</h6>
+                    <h4>${maxState.state}</h4>
+                    <p>${maxState.total.toLocaleString()} cases</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="alert alert-danger text-center">
+                    <h6>Lowest Cases</h6>
+                    <h4>${minState.state}</h4>
+                    <p>${minState.total.toLocaleString()} cases</p>
+                </div>
+            </div>
+        </div>
+    `;
+ });
+</script>
+{% endblock %}

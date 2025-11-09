@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4">Emergency Helpline Numbers</h2>
+        <div class="alert alert-danger">
+            <h4>Important Notice</h4>
+            <p>If you're in immediate danger, please contact the nearest police station or call the emergency helpline numbers listed below.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for name, number in helpline_numbers.items() %}
+    <div class="col-md-6">
+        <div class="emergency-number">
+            <h5>{{ name }}</h5>
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">{{ number }}</h3>
+                <a href="tel:{{ number }}" class="btn btn-primary">Call Now</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Additional Resources</h5>
+                <ul>
+                    <li>National Commission for Women (NCW) Website: <a href="http://www.ncw.nic.in/" target="_blank">www.ncw.nic.in</a></li>
+                    <li>Ministry of Women and Child Development: <a href="https://wcd.nic.in/" target="_blank">wcd.nic.in</a></li>
+                    <li>File a complaint online: <a href="http://www.ncw.nic.in/ncw-cells/complaint-investigation-cell" target="_blank">NCW Complaint Cell</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

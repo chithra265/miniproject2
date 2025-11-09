@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('crimeDataForm');
+    
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!form.checkValidity()) {
+            e.stopPropagation();
+            form.classList.add('was-validated');
+            return;
+        }
+        
+        const formData = {
+            state: document.getElementById('state').value,
+            rape: document.getElementById('rape').value,
+            domesticViolence: document.getElementById('domesticViolence').value,
+            dowryDeaths: document.getElementById('dowryDeaths').value,
+            sexualHarassment: document.getElementById('sexualHarassment').value,
+            trafficking: document.getElementById('trafficking').value,
+            cybercrime: document.getElementById('cybercrime').value,
+            acidAttacks: document.getElementById('acidAttacks').value
+        };
+        
+        try {
+            const response = await fetch('/insert-data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Data inserted successfully!');
+                form.reset();
+                form.classList.remove('was-validated');
+            } else {
+                alert('Error inserting data. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error inserting data. Please try again.');
+        }
+    });
+});</script>
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4">Insert Crime Data</h2>
+        <div class="card">
+            <div class="card-body">
+                <form id="crimeDataForm" class="needs-validation" novalidate>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="state" class="form-label">State</label>
+                            <select class="form-select" id="state" name="state" required>
+                                <option value="">Select State</option>
+                                {% for state in states %}
+                                <option value="{{ state }}">{{ state }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="year" class="form-label">Year</label>
+                            <select class="form-select" id="year" name="year" required>
+                                <option value="">Select Year</option>
+                                {% for year in range(2001, 2022) %}
+                                <option value="{{ year }}">{{ year }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="rape" class="form-label">Rape Cases</label>
+                            <input type="number" class="form-control" id="rape" name="rape" required min="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="domesticViolence" class="form-label">Domestic Violence</label>
+                            <input type="number" class="form-control" id="domesticViolence" name="domesticViolence" required min="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="dowryDeaths" class="form-label">Dowry Deaths</label>
+                            <input type="number" class="form-control" id="dowryDeaths" name="dowryDeaths" required min="0">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="sexualHarassment" class="form-label">Sexual Harassment</label>
+                            <input type="number" class="form-control" id="sexualHarassment" name="sexualHarassment" required min="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="trafficking" class="form-label">Trafficking</label>
+                            <input type="number" class="form-control" id="trafficking" name="trafficking" required min="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="cybercrime" class="form-label">Cybercrime</label>
+                            <input type="number" class="form-control" id="cybercrime" name="cybercrime" required min="0">
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <label for="acidAttacks" class="form-label">Acid Attacks</label>
+                            <input type="number" class="form-control" id="acidAttacks" name="acidAttacks" required min="0">
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Submit Data</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Data Entry Guidelines</h5>
+                <ul>
+                    <li>All fields are mandatory</li>
+                    <li>Only non-negative numbers are allowed</li>
+                    <li>Data should be verified before submission</li>
+                    <li>Submit data for one state and year at a time</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('crimeDataForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (this.checkValidity()) {
+        // Here you would normally send the data to the server
+        alert('Data submitted successfully!');
+        this.reset();
+    }
+    this.classList.add('was-validated');
+});
+</script>
+{% endblock %}
